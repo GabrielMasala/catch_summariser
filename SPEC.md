@@ -67,3 +67,41 @@ Tests:
 - Matches the answer key, except the three differences above.
 - THRESHOLD = 300 → UNUSUAL LANDINGS shows `None`.
 - Cross-check: species sum = site sum = 677.5.
+
+## catch_trends.ipynb — catch trends over time (Project 3)
+
+**Reader:** Head of Programme.
+**Question:** How did catch change month by month in 2026, per species,
+and how far can the numbers be trusted?
+
+**Input:** landings_2026_full_year.xlsx (sheet "landings", 300 rows,
+columns date, landing_site, species, weight_kg). Made-up practice data.
+
+**Cleaning decisions**
+- Species: strip spaces, lower case; misspellings and English names
+  mapped with SPECIES_FIXES (e.g. sardines → dagaa, tuna fish → tuna).
+- Landing sites: strip spaces, capitalise; misspellings mapped with SITE_FIXES.
+- Weights: remove " kg", comma decimals → dot, then to number.
+  Values above MAX_KG (1000) are treated as grams and divided by 1000.
+  Negative weights are made positive. Text or empty → unknown (NaN);
+  the row is kept.
+- Dates: year 2062 → 2026; four date formats read; dates more than
+  MAX_GAP_DAYS (30) from BOTH neighbours are re-read as month.day.year;
+  impossible dates take the previous row's date if it is in the same month.
+- Duplicate rows are dropped after cleaning.
+- Every changed value is logged in the "note" column.
+
+**Outputs**
+- Total kg per month; landings per month; average kg per landing
+  (unknown weights skipped, not counted as 0).
+- Species × month table (12 × 8). No landings → 0. Landings with
+  unknown weight → NaN (shown as a gap on the chart, not as zero).
+- Charts: one combined line chart + one panel per species
+  (catch_by_species.png, not tracked in Git).
+
+**Acceptance checks**
+- 294 rows after cleaning · 6 duplicates dropped · 9 unknown weights ·
+  0 negative · 0 above MAX_KG · 0 missing dates · only 2026.
+- Grand total = 41101.5 kg (rounded to 1 decimal).
+- Species table rows sum to the monthly totals (rounded) → True.
+- July changu = 0.0 (true zero); April ngisi and July tasi = NaN.
